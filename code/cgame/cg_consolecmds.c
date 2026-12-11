@@ -1641,12 +1641,40 @@ static void CG_Belt_f( int localPlayerNum ) {
 	trap_SendClientCommand( va( "%s %s", Com_LocalPlayerCvarName( localPlayerNum, "invuse" ), item->classname ) );
 }
 
+/*
+=================
+CG_FXTest_f
+
+fx_test <effect> [distance]: plays effects/<effect>.efx that far (96) in
+front of the view, facing it; line effects run from there to the right.
+=================
+*/
+static void CG_FXTest_f( void ) {
+	vec3_t	org, back, end;
+	float	dist = trap_Argc() > 2 ? atof( CG_Argv( 2 ) ) : 96;
+
+	if ( trap_Argc() < 2 ) {
+		CG_Printf( "usage: fx_test <effect> [distance]\n" );
+		return;
+	}
+	VectorMA( cg.refdef.vieworg, dist, cg.refdef.viewaxis[0], org );
+	VectorNegate( cg.refdef.viewaxis[0], back );
+	if ( !Q_stricmpn( CG_Argv( 1 ), "dk/lightning", 12 ) ) {
+		VectorMA( org, -dist * 0.5f, cg.refdef.viewaxis[1], end );
+		VectorMA( org, dist * 0.5f, cg.refdef.viewaxis[1], org );
+		CG_FX_PlayEffectLine( CG_Argv( 1 ), org, end );
+		return;
+	}
+	CG_FX_PlayEffect( CG_Argv( 1 ), org, back );
+}
+
 static consoleCommand_t	cg_commands[] = {
 	{ "+vstr", CG_VstrDown_f, 0, CG_VstrComplete },
 	{ "-vstr", CG_VstrUp_f, 0, CG_VstrComplete },
 	{ "testgun", CG_TestGun_f, CMD_INGAME, CG_TestModelComplete },
 	{ "testmodel", CG_TestModel_f, CMD_INGAME, CG_TestModelComplete },
 	{ "testlight", CG_TestLight_f, CMD_INGAME },
+	{ "fx_test", CG_FXTest_f, CMD_INGAME },
 	{ "nextframe", CG_TestModelNextFrame_f, CMD_INGAME },
 	{ "prevframe", CG_TestModelPrevFrame_f, CMD_INGAME },
 	{ "nextskin", CG_TestModelNextSkin_f, CMD_INGAME },
